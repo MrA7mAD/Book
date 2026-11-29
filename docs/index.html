@@ -37,6 +37,14 @@ main{max-width:760px;margin:0 auto;padding:84px 22px 120px}
 .cen{text-align:center;font:700 var(--fs)/1.9 Amiri,serif;margin:8px 0}
 .fns{border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
 .fns .fn{border:0;margin:0;padding:0}
+.hb{width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink);display:grid;place-items:center;border-radius:12px;cursor:pointer}
+.hb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hb.on{color:var(--accent)}.hb.on svg{fill:currentColor}
+.mk{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.mk a{flex:1;border:0!important}.mk a small{display:block;color:var(--muted);font:14px/1.6 Amiri,serif;margin-top:2px}
+.mk button{flex:none;width:48px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 12px;border-radius:14px;color:var(--green);border:1px solid currentColor}
 .badge.ocr{color:var(--muted)}
 .meta{text-align:center;margin:0 0 6px}
@@ -69,7 +77,10 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 </style>
 </head>
 <body>
-<header><div class="seal">ر</div><h1 id="title">مشارق أنوار اليقين في أسرار أمير المؤمنين</h1></header>
+<header><div class="seal">ر</div><h1 id="title">مشارق أنوار اليقين في أسرار أمير المؤمنين</h1>
+ <button class="hb" id="bMark" aria-label="إضافة علامة لهذه الصفحة" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+ <button class="hb" id="bMarks" aria-label="العلامات المحفوظة"><svg viewBox="0 0 24 24"><path d="M8 3h11v15l-5.5-4L8 18z"/><path d="M5 6v15l5-3.6"/></svg></button>
+</header>
 <main>
  <div class="txt" id="txt"><p class="empty">جارٍ التحميل…</p></div>
  <div class="pnum" id="pnum"></div>
@@ -89,6 +100,8 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 <div class="sheet" id="sToc"><div><h2>فهرست الكتاب <button class="ib" data-close aria-label="إغلاق">✕</button></h2><div class="list" id="tocList"></div></div></div>
 <div class="sheet" id="sFind"><div><h2>بحث في الكتاب <button class="ib" data-close aria-label="إغلاق">✕</button></h2>
  <input class="search" id="q" type="search" placeholder="اكتب كلمة…"><div class="list" id="res"></div></div></div>
+<div class="sheet" id="sMarks"><div><h2>العلامات <button class="ib" data-close aria-label="إغلاق">✕</button></h2><div class="list" id="mkList"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sSet"><div><h2>الإعدادات <button class="ib" data-close aria-label="إغلاق">✕</button></h2>
  <div class="row">حجم الخط <button id="fMinus">أ−</button><button id="fPlus">أ+</button></div>
  <p class="note">طبعة مؤسسة الأعلمي بتحقيق السيد علي عاشور (٣٨٤ صفحة)، بترقيم صفحات مكتبة رافد.</p></div></div>
@@ -124,8 +137,21 @@ function render(){
   $('txt').innerHTML=(bl.length?main.map(blk).join(''):'<p class="empty">صفحة فارغة</p>')+(fns.length?'<div class="fns">'+fns.map(b=>`<div class="fn">${sp(b[1])}</div>`).join('')+'</div>':'');
   $('pnum').textContent=AR(cur);$('pIn').value=cur;
   $('prog').style.width=(cur/N*100)+'%';
-  store.set('page',cur);window.scrollTo(0,0);
+  store.set('page',cur);markState();window.scrollTo(0,0);
 }
+let marks={};try{marks=JSON.parse(store.get('marks')||'{}')||{}}catch(e){marks={}}
+const saveMarks=()=>store.set('marks',JSON.stringify(marks));
+const secOf=p=>{const h=(B.pages[p-1]||[]).find(x=>x[0]==='h');if(h)return flat(h[1]).replace(/^\[|\]$/g,'').trim();let t='';for(const e of B.toc){if(e.page<p)t=e.title;else break}return t};
+const firstLine=p=>{const b=(B.pages[p-1]||[]).find(x=>x[0]==='p');return b?flat(b[1]).slice(0,70):''};
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1600)};
+function markState(){const on=!!marks[cur];$('bMark').classList.toggle('on',on);$('bMark').setAttribute('aria-pressed',on);$('bMark').setAttribute('aria-label',on?'إزالة العلامة':'إضافة علامة لهذه الصفحة')}
+function listMarks(){
+  const ps=Object.keys(marks).map(Number).sort((a,b)=>a-b);
+  $('mkList').innerHTML=ps.length?ps.map(p=>`<div class="mk"><a href="#p${p}" data-p="${p}"><div>${esc(secOf(p)||'صفحة '+AR(p))}<small>${esc(firstLine(p))}…</small></div><span>ص ${AR(p)}</span></a><button data-del="${p}" aria-label="حذف العلامة">✕</button></div>`).join(''):'<p class="empty">لا توجد علامات بعد. اضغط زر العلامة أعلى الصفحة لحفظ الصفحة الحالية.</p>';
+}
+$('bMark').onclick=()=>{if(!B)return;if(marks[cur]){delete marks[cur];toast('أُزيلت العلامة')}else{marks[cur]=Date.now();toast('حُفظت الصفحة '+AR(cur))}saveMarks();markState()};
+$('bMarks').onclick=()=>{if(!B)return;listMarks();open('sMarks')};
+$('mkList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.preventDefault();e.stopPropagation();delete marks[d.dataset.del];saveMarks();listMarks();markState()}});
 function go(p){p=Math.max(1,Math.min(N,p|0));if(!B)return;cur=p;if(location.hash!=='#p'+p)history.replaceState(null,'','#p'+p);render()}
 const fromHash=()=>{const m=location.hash.match(/^#p(\d+)$/);return m?+m[1]:0};
 
