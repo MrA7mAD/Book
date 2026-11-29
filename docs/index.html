@@ -2,7 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مشارق الأنوار">
+<meta name="theme-color" content="#1c2333" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ebe3cf" media="(prefers-color-scheme: light)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>مشارق أنوار اليقين</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
@@ -19,10 +27,10 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip}
-header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
 header h1{font-size:17px;line-height:1.4;margin:0;flex:1;text-wrap:balance}
 .seal{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--bg);font:700 22px Amiri,serif}
-main{max-width:760px;margin:0 auto;padding:84px 22px 120px}
+main{max-width:760px;margin:0 auto;padding:calc(84px + env(safe-area-inset-top)) 22px 120px}
 .h{color:var(--accent);font:700 calc(var(--fs)*1.05) Amiri,serif;text-align:center;margin:6px 0 14px;text-wrap:balance}
 .sec{color:var(--accent);font:700 calc(var(--fs)*1.05) Amiri,serif;text-align:center;margin:18px 0 6px}
 .fasl{color:var(--blue);font:700 calc(var(--fs)*1.25) Amiri,serif;text-align:center;margin:28px 0 10px}
@@ -82,13 +90,22 @@ html.ah footer::after{opacity:.7}
 html.ah footer:hover,html.ah footer:focus-within,html.ah footer.open{transform:none;box-shadow:0 -8px 28px rgb(0 0 0/.28)}
 html.ah footer:hover .bar,html.ah footer:focus-within .bar,html.ah footer.open .bar,html.ah footer:hover .prog,html.ah footer:focus-within .prog,html.ah footer.open .prog{opacity:1}
 html.ah footer:hover::after,html.ah footer:focus-within::after,html.ah footer.open::after{opacity:0}
-html.ah main{padding-bottom:60px}
+header{transition:transform .22s ease,box-shadow .22s ease}
+header>*{transition:opacity .15s ease}
+header::after{content:"";position:absolute;left:50%;bottom:5px;width:44px;height:4px;margin-left:-22px;border-radius:3px;background:var(--muted);opacity:0;transition:opacity .15s ease}
+html.ah header{transform:translateY(calc(-100% + 14px + env(safe-area-inset-top)))}
+html.ah header>*{opacity:0}
+html.ah header::after{opacity:.7}
+html.ah header:hover,html.ah header:focus-within,html.ah header.open{transform:none;box-shadow:0 8px 28px rgb(0 0 0/.28)}
+html.ah header:hover>*,html.ah header:focus-within>*,html.ah header.open>*{opacity:1}
+html.ah header:hover::after,html.ah header:focus-within::after,html.ah header.open::after{opacity:0}
+html.ah main{padding-bottom:60px;padding-top:calc(40px + env(safe-area-inset-top))}
 html.ah .toast{bottom:40px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
 .seg button{flex:1;min-height:44px;border:0;background:var(--panel);color:var(--ink);font:500 15px "Noto Kufi Arabic";cursor:pointer}
 .seg button.on{background:var(--blue);color:#fff}
 .setblk{margin:18px 0}.setblk b{font-size:16px}.setblk p{font-size:13px;color:var(--muted);margin:4px 0 0;line-height:1.7}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}footer,footer .bar,footer .prog{transition:none}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}footer,footer .bar,footer .prog,header,header>*{transition:none}}
 @media(max-width:600px){:root{--fs:21px}main{padding-inline:16px}header h1{font-size:15px}.verse{grid-template-columns:1fr;gap:0}.verse span:nth-child(even){text-align:end;margin-bottom:8px}}
 </style>
 </head>
@@ -120,7 +137,7 @@ html.ah .toast{bottom:40px}
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sSet"><div><h2>الإعدادات <button class="ib" data-close aria-label="إغلاق">✕</button></h2>
  <div class="row">حجم الخط <button id="fMinus">أ−</button><button id="fPlus">أ+</button></div>
- <div class="setblk"><b>الشريط السفلي</b><p>«تلقائي» يخفيه عند استعمال الفأرة أو لوحة اللمس (ومنها لوحة مفاتيح Magic Keyboard مع الآيباد) ويظهر عند الإشارة إلى أسفل الشاشة، ويبقى ظاهراً عند اللمس. يُحفظ على هذا الجهاز فقط.</p>
+ <div class="setblk"><b>الشريطان العلوي والسفلي</b><p>«تلقائي» يخفيهما عند استعمال الفأرة أو لوحة اللمس (ومنها لوحة مفاتيح Magic Keyboard مع الآيباد) ويظهران عند الإشارة إلى أعلى الشاشة أو أسفلها، ويبقيان ظاهرين عند اللمس. يُحفظ على هذا الجهاز فقط.</p>
  <div class="seg" id="ahSeg"><button data-ah="auto">تلقائي</button><button data-ah="on">إخفاء</button><button data-ah="off">إظهار</button></div></div>
  <p class="note">طبعة مؤسسة الأعلمي بتحقيق السيد علي عاشور (٣٨٤ صفحة)، بترقيم صفحات مكتبة رافد.</p></div></div>
 
@@ -202,20 +219,22 @@ function find(q){
 
 /*AUTOHIDE-JS*/
 {
-const K='ah-mode',root=document.documentElement,ft=document.querySelector('footer');
+const K='ah-mode',root=document.documentElement,ft=document.querySelector('footer'),hd=document.querySelector('header'),bars=[ft,hd];
 const mode=()=>store.get(K)||'auto';
 let last=matchMedia('(hover:hover) and (pointer:fine)').matches?'mouse':'touch';
-function apply(){const m=mode(),on=m==='on'||(m==='auto'&&last==='mouse');root.classList.toggle('ah',on);if(!on)ft.classList.remove('open');
+function apply(){const m=mode(),on=m==='on'||(m==='auto'&&last==='mouse');root.classList.toggle('ah',on);if(!on)bars.forEach(b=>b.classList.remove('open'));
   document.querySelectorAll('#ahSeg [data-ah]').forEach(b=>b.classList.toggle('on',b.dataset.ah===m))}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&last!=='mouse'){last='mouse';apply()}},{passive:true});
 addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse'&&last!=='touch'){last='touch';apply()}
   if(!root.classList.contains('ah'))return;
-  if(ft.contains(e.target)){if(e.pointerType!=='mouse')ft.classList.add('open')}else if(!e.target.closest('.sheet'))ft.classList.remove('open')},{passive:true,capture:true});
-ft.addEventListener('mouseleave',()=>{if(root.classList.contains('ah')&&ft.contains(document.activeElement)&&document.activeElement.id!=='pIn')document.activeElement.blur()});
+  if(e.target.closest('.sheet'))return;
+  bars.forEach(b=>{if(b.contains(e.target)){if(e.pointerType!=='mouse')b.classList.add('open')}else b.classList.remove('open')})},{passive:true,capture:true});
+bars.forEach(b=>b.addEventListener('mouseleave',()=>{if(root.classList.contains('ah')&&b.contains(document.activeElement)&&document.activeElement.id!=='pIn')document.activeElement.blur()}));
 $('ahSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ah]');if(!b)return;store.set(K,b.dataset.ah);apply()});
 apply();
 }
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 fetch('book.json').then(r=>r.json()).then(d=>{
   B=d;N=d.pages.length;$('tot').textContent=N;
   $('tocList').innerHTML=d.toc.map((e,i)=>`<a href="#p${e.page}" data-p="${e.page}" data-n="${d.toc[i+1]?.page||N+1}">${esc(e.title)}<span>${AR(e.page)}</span></a>`).join('');
