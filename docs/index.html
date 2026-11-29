@@ -72,7 +72,23 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 .row{display:flex;align-items:center;gap:12px;margin:14px 0}
 .row button{font:700 20px Amiri;width:52px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .empty{color:var(--muted);padding:12px 0}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+/*AUTOHIDE: bottom bar hides while using a mouse/trackpad; point at the bottom edge to show it*/
+footer{transition:transform .22s ease,box-shadow .22s ease}
+footer .bar,footer .prog{transition:opacity .15s ease}
+footer::after{content:"";position:absolute;left:50%;top:5px;width:44px;height:4px;margin-left:-22px;border-radius:3px;background:var(--muted);opacity:0;transition:opacity .15s ease}
+html.ah footer{transform:translateY(calc(100% - 14px))}
+html.ah footer .bar,html.ah footer .prog{opacity:0}
+html.ah footer::after{opacity:.7}
+html.ah footer:hover,html.ah footer:focus-within,html.ah footer.open{transform:none;box-shadow:0 -8px 28px rgb(0 0 0/.28)}
+html.ah footer:hover .bar,html.ah footer:focus-within .bar,html.ah footer.open .bar,html.ah footer:hover .prog,html.ah footer:focus-within .prog,html.ah footer.open .prog{opacity:1}
+html.ah footer:hover::after,html.ah footer:focus-within::after,html.ah footer.open::after{opacity:0}
+html.ah main{padding-bottom:60px}
+html.ah .toast{bottom:40px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.seg button{flex:1;min-height:44px;border:0;background:var(--panel);color:var(--ink);font:500 15px "Noto Kufi Arabic";cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+.setblk{margin:18px 0}.setblk b{font-size:16px}.setblk p{font-size:13px;color:var(--muted);margin:4px 0 0;line-height:1.7}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}footer,footer .bar,footer .prog{transition:none}}
 @media(max-width:600px){:root{--fs:21px}main{padding-inline:16px}header h1{font-size:15px}.verse{grid-template-columns:1fr;gap:0}.verse span:nth-child(even){text-align:end;margin-bottom:8px}}
 </style>
 </head>
@@ -104,6 +120,8 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sSet"><div><h2>الإعدادات <button class="ib" data-close aria-label="إغلاق">✕</button></h2>
  <div class="row">حجم الخط <button id="fMinus">أ−</button><button id="fPlus">أ+</button></div>
+ <div class="setblk"><b>الشريط السفلي</b><p>«تلقائي» يخفيه عند استعمال الفأرة أو لوحة اللمس (ومنها لوحة مفاتيح Magic Keyboard مع الآيباد) ويظهر عند الإشارة إلى أسفل الشاشة، ويبقى ظاهراً عند اللمس. يُحفظ على هذا الجهاز فقط.</p>
+ <div class="seg" id="ahSeg"><button data-ah="auto">تلقائي</button><button data-ah="on">إخفاء</button><button data-ah="off">إظهار</button></div></div>
  <p class="note">طبعة مؤسسة الأعلمي بتحقيق السيد علي عاشور (٣٨٤ صفحة)، بترقيم صفحات مكتبة رافد.</p></div></div>
 
 <script>
@@ -182,6 +200,22 @@ function find(q){
   $('res').innerHTML=out.join('')||'<p class="empty">لا توجد نتائج</p>';
 }
 
+/*AUTOHIDE-JS*/
+{
+const K='ah-mode',root=document.documentElement,ft=document.querySelector('footer');
+const mode=()=>store.get(K)||'auto';
+let last=matchMedia('(hover:hover) and (pointer:fine)').matches?'mouse':'touch';
+function apply(){const m=mode(),on=m==='on'||(m==='auto'&&last==='mouse');root.classList.toggle('ah',on);if(!on)ft.classList.remove('open');
+  document.querySelectorAll('#ahSeg [data-ah]').forEach(b=>b.classList.toggle('on',b.dataset.ah===m))}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&last!=='mouse'){last='mouse';apply()}},{passive:true});
+addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'&&last!=='touch'){last='touch';apply()}
+  if(!root.classList.contains('ah'))return;
+  if(ft.contains(e.target)){if(e.pointerType!=='mouse')ft.classList.add('open')}else if(!e.target.closest('.sheet'))ft.classList.remove('open')},{passive:true,capture:true});
+ft.addEventListener('mouseleave',()=>{if(root.classList.contains('ah')&&ft.contains(document.activeElement)&&document.activeElement.id!=='pIn')document.activeElement.blur()});
+$('ahSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ah]');if(!b)return;store.set(K,b.dataset.ah);apply()});
+apply();
+}
 fetch('book.json').then(r=>r.json()).then(d=>{
   B=d;N=d.pages.length;$('tot').textContent=N;
   $('tocList').innerHTML=d.toc.map((e,i)=>`<a href="#p${e.page}" data-p="${e.page}" data-n="${d.toc[i+1]?.page||N+1}">${esc(e.title)}<span>${AR(e.page)}</span></a>`).join('');
