@@ -9,7 +9,7 @@
 <style>
 /* VOICE: quiet, devotional reading room
    IDEA: a bound manuscript read at night — one page at a time
-   PICTURE: the page itself, centred, with its scan one tap away
+   PICTURE: the page itself, centred, Quran verses in green like the rafed reader
    COLOUR and TYPE: deep ink-blue ground, warm paper text, saffron headings; Amiri for text, Kufi for chrome
    LAYOUT: fixed top bar, single reading column, fixed bottom toolbar like the rafed reader */
 :root{color-scheme:light dark;
@@ -23,6 +23,7 @@ header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;pa
 header h1{font-size:17px;line-height:1.4;margin:0;flex:1;text-wrap:balance}
 .seal{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--bg);font:700 22px Amiri,serif}
 main{max-width:760px;margin:0 auto;padding:84px 22px 120px}
+.h{color:var(--accent);font:700 calc(var(--fs)*1.05) Amiri,serif;text-align:center;margin:6px 0 14px;text-wrap:balance}
 .sec{color:var(--accent);font:700 calc(var(--fs)*1.05) Amiri,serif;text-align:center;margin:18px 0 6px}
 .fasl{color:var(--blue);font:700 calc(var(--fs)*1.25) Amiri,serif;text-align:center;margin:28px 0 10px}
 .ttl{color:var(--accent);font:700 calc(var(--fs)*1.4) Amiri,serif;text-align:center;margin:20px 0 4px}
@@ -32,13 +33,15 @@ main{max-width:760px;margin:0 auto;padding:84px 22px 120px}
 .verse span:nth-child(odd){text-align:start}.verse span:nth-child(even){text-align:end}
 .stars{text-align:center;color:var(--muted);letter-spacing:.5em;margin:16px 0}
 .fn{font:calc(var(--fs)*.72)/1.8 Amiri,serif;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:22px}
+.q{color:var(--green)}.a{color:var(--accent);font-size:.8em}sup.n{color:var(--accent);font-size:.6em}
+.cen{text-align:center;font:700 var(--fs)/1.9 Amiri,serif;margin:8px 0}
+.fns{border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
+.fns .fn{border:0;margin:0;padding:0}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 12px;border-radius:14px;color:var(--green);border:1px solid currentColor}
 .badge.ocr{color:var(--muted)}
 .meta{text-align:center;margin:0 0 6px}
 .pnum{text-align:center;color:var(--muted);font:20px Amiri,serif;margin-top:30px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin:0 0 14px}
-.scan{display:none;text-align:center}.scan img{max-width:100%;border-radius:6px;background:#fff;filter:light-dark(none,invert(.9) hue-rotate(180deg))}
-body.showscan .scan{display:block}body.showscan .txt{display:none}
 .mode{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
 .mode button{font:500 14px "Noto Kufi Arabic";padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--ink);min-height:40px;cursor:pointer}
 .mode button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -68,11 +71,7 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 <body>
 <header><div class="seal">ر</div><h1 id="title">مشارق أنوار اليقين في أسرار أمير المؤمنين</h1></header>
 <main>
- <div class="mode"><button id="mText" aria-pressed="true">النص</button><button id="mScan" aria-pressed="false">صورة الصفحة</button></div>
- <div class="meta" id="meta"></div>
- <div id="heads"></div>
  <div class="txt" id="txt"><p class="empty">جارٍ التحميل…</p></div>
- <div class="scan"><img id="img" alt="صورة الصفحة"></div>
  <div class="pnum" id="pnum"></div>
 </main>
 <footer>
@@ -80,7 +79,7 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
  <div class="bar">
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="ib" id="bPrev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-  <div class="pg"><input id="pIn" inputmode="numeric" aria-label="رقم الصفحة"><span>/ <b id="tot">253</b></span></div>
+  <div class="pg"><input id="pIn" inputmode="numeric" aria-label="رقم الصفحة"><span>/ <b id="tot">384</b></span></div>
   <button class="ib" id="bNext" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <button class="ib" id="bFind" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="ib" id="bToc" aria-label="الفهرس"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -92,8 +91,7 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
  <input class="search" id="q" type="search" placeholder="اكتب كلمة…"><div class="list" id="res"></div></div></div>
 <div class="sheet" id="sSet"><div><h2>الإعدادات <button class="ib" data-close aria-label="إغلاق">✕</button></h2>
  <div class="row">حجم الخط <button id="fMinus">أ−</button><button id="fPlus">أ+</button></div>
- <p class="note" id="prog2"></p>
- <p class="note">الصفحات التي عليها «✓ مراجعة» نُقلت يدوياً عن الأصل. باقي الصفحات مستخرجة آلياً وقد تحتوي على أخطاء؛ استعمل «صورة الصفحة» للمقابلة.</p></div></div>
+ <p class="note">طبعة مؤسسة الأعلمي بتحقيق السيد علي عاشور (٣٨٤ صفحة)، بترقيم صفحات مكتبة رافد.</p></div></div>
 
 <script>
 {
@@ -101,28 +99,29 @@ const $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
-let B=null,cur=1,N=253,PR=new Set();
+let B=null,cur=1,N=253;
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let fs=+store.get('fs')||0;
 const applyFs=()=>{if(fs)document.documentElement.style.setProperty('--fs',fs+'px')};applyFs();
 const pad=n=>String(n).padStart(3,'0');
-const plain=p=>p.replace(/^(#+ |> |— )/gm,'').replace(/ … /g,' ');
-
-function para(p){
-  if(p==='## فصل')return '<div class="fasl">فصل</div>';
-  if(p.startsWith('## '))return `<div class="sub">${esc(p.slice(3))}</div>`;
-  if(p.startsWith('# '))return `<div class="ttl">${esc(p.slice(2))}</div>`;
-  if(p==='* * *')return '<div class="stars">* * *</div>';
-  if(p.startsWith('> '))return '<div class="verse">'+p.split('\n').map(l=>l.replace(/^> /,'').split(' … ').map(h=>`<span>${esc(h)}</span>`).join('')).join('')+'</div>';
-  if(p.startsWith('— '))return `<div class="fn">${esc(p.slice(2))}</div>`;
-  return `<p>${esc(p.replace(/^\*|\*$/g,''))}</p>`;
+const sp=a=>a.map(([c,t])=>c==='q'?`<span class="q">${esc(t)}</span>`:c==='a'?`<span class="a">${esc(t)}</span>`:c==='n'?`<sup class="n">${esc(t.trim())}</sup>`:c==='b'?`<strong>${esc(t)}</strong>`:esc(t)).join('');
+const flat=a=>a.map(x=>x[1]).join('');
+const bText=b=>b[0]==='fasl'?'فصل':b[0]==='poem'?b[1].map(r=>r.map(flat).join(' ')).join(' '):flat(b[1]);
+function blk(b){
+  switch(b[0]){
+    case 'fasl':return '<div class="fasl">فصل</div>';
+    case 'h':return `<div class="h">${sp(b[1])}</div>`;
+    case 'c':case 'bp':return `<div class="cen">${sp(b[1])}</div>`;
+    case 'poem':return '<div class="verse">'+b[1].map(r=>r.length===1?`<span style="grid-column:1/-1;text-align:center">${sp(r[0])}</span>`:r.map(c=>`<span>${sp(c)}</span>`).join('')).join('')+'</div>';
+    case 'note':return `<p class="empty">${sp(b[1])}</p>`;
+    case 'toc':return `<p>${sp(b[1])}</p>`;
+    default:return `<p>${sp(b[1])}</p>`;
+  }
 }
 function render(){
-  const paras=B.pages[cur-1]||[];
-  $('meta').innerHTML=PR.has(cur)?'<span class="badge">✓ مراجعة على الأصل</span>':(cur>4&&cur<249?'<span class="badge ocr">نص آلي — غير مراجع</span>':'');
-  $('heads').innerHTML=B.toc.filter(e=>e.page===cur).map(e=>`<div class="sec">[${esc(e.title)}]</div>`).join('');
-  $('txt').innerHTML=paras.length?paras.map(para).join(''):'<p class="empty">صفحة فارغة</p>';
-  $('img').src=`scans/${pad(cur)}.webp`;
+  const bl=B.pages[cur-1]||[];
+  const main=bl.filter(b=>b[0]!=='fn'),fns=bl.filter(b=>b[0]==='fn');
+  $('txt').innerHTML=(bl.length?main.map(blk).join(''):'<p class="empty">صفحة فارغة</p>')+(fns.length?'<div class="fns">'+fns.map(b=>`<div class="fn">${sp(b[1])}</div>`).join('')+'</div>':'');
   $('pnum').textContent=AR(cur);$('pIn').value=cur;
   $('prog').style.width=(cur/N*100)+'%';
   store.set('page',cur);window.scrollTo(0,0);
@@ -133,8 +132,6 @@ const fromHash=()=>{const m=location.hash.match(/^#p(\d+)$/);return m?+m[1]:0};
 $('bPrev').onclick=()=>go(cur-1);$('bNext').onclick=()=>go(cur+1);
 $('pIn').onchange=e=>go(+e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1);if(e.key==='Escape')closeAll()});
-const setMode=s=>{document.body.classList.toggle('showscan',s);$('mScan').setAttribute('aria-pressed',s);$('mText').setAttribute('aria-pressed',!s);store.set('scan',s?1:0)};
-$('mText').onclick=()=>setMode(false);$('mScan').onclick=()=>setMode(true);
 const open=id=>{$(id).classList.add('on')};const closeAll=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeAll()}));
 $('bToc').onclick=()=>{$('tocList').querySelectorAll('a').forEach(a=>a.classList.toggle('cur',+a.dataset.p<=cur&&+a.dataset.n>cur));open('sToc');$('tocList').querySelector('.cur')?.scrollIntoView({block:'center'})};
@@ -151,7 +148,7 @@ function find(q){
   const nq=norm(q),out=[];
   B.toc.forEach(e=>{if(norm(e.title).includes(nq))out.push(`<a href="#p${e.page}" data-p="${e.page}"><b>${esc(e.title)}</b><span>ص ${AR(e.page)}</span></a>`)});
   for(let i=0;i<B.pages.length&&out.length<80;i++){
-    const txt=plain(B.pages[i].join(' ')),n=norm(txt),k=n.indexOf(nq);
+    const txt=B.pages[i].map(bText).join(' '),n=norm(txt),k=n.indexOf(nq);
     if(k<0)continue;
     const s=Math.max(0,k-40),snip=txt.slice(s,k+nq.length+40);
     out.push(`<a href="#p${i+1}" data-p="${i+1}"><div>…${esc(snip)}…</div><span>ص ${AR(i+1)}</span></a>`);
@@ -160,11 +157,9 @@ function find(q){
 }
 
 fetch('book.json').then(r=>r.json()).then(d=>{
-  B=d;N=d.pages.length;PR=new Set(d.proofed||[]);$('tot').textContent=N;
-  $('prog2').textContent=`المراجعة على الأصل: ${AR(PR.size)} صفحة من ${AR(N)}`;
+  B=d;N=d.pages.length;$('tot').textContent=N;
   $('tocList').innerHTML=d.toc.map((e,i)=>`<a href="#p${e.page}" data-p="${e.page}" data-n="${d.toc[i+1]?.page||N+1}">${esc(e.title)}<span>${AR(e.page)}</span></a>`).join('');
-  if(store.get('scan')==='1')setMode(true);
-  go(fromHash()||+store.get('page')||5);
+  go(fromHash()||+store.get('page')||13);
 }).catch(()=>{$('txt').innerHTML='<p class="empty">تعذّر تحميل الكتاب.</p>'});
 window.addEventListener('hashchange',()=>{const p=fromHash();if(p&&p!==cur)go(p)});
 }
