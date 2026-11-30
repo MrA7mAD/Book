@@ -1,6 +1,6 @@
 // Offline support: keep a copy of the reader and the book on the device.
 // Online first, saved copy when offline.
-const CACHE = "mashariq-v2";
+const CACHE = "mashariq-v3";
 const CORE = ["./", "./index.html", "./book.json", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));

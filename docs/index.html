@@ -24,6 +24,23 @@
  --bg:light-dark(#f6f1e4,#121826);--panel:light-dark(#ebe3cf,#1c2333);--ink:light-dark(#1e1a14,#ece6d8);
  --muted:light-dark(#6f6555,#8d96a8);--accent:light-dark(#b5551b,#e08a3c);--blue:light-dark(#2d5d9f,#6f9be0);--green:light-dark(#2f7a3b,#6cc07a);--line:light-dark(#d6cbb2,#2c3549);--fs:24px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/*EYE-COMFORT reading colours: low-glare palettes, never pure white or pure black*/
+html[data-read=night]{color-scheme:dark;--bg:#121826;--panel:#1c2333;--ink:#ece6d8;--muted:#8d96a8;--accent:#e08a3c;--blue:#6f9be0;--green:#6cc07a;--line:#2c3549}
+html[data-read=warm]{color-scheme:dark;--bg:#1b1713;--panel:#241f19;--ink:#d8ccb4;--muted:#93866f;--accent:#d9904e;--blue:#c9a46a;--green:#8fb87a;--line:#352d24}
+html[data-read=sepia]{color-scheme:light;--bg:#f2e8d2;--panel:#e7dbc0;--ink:#4b3a28;--muted:#86735a;--accent:#a8551f;--blue:#7a5a2e;--green:#4f7a3a;--line:#d5c6a6}
+html[data-read=light]{color-scheme:light;--bg:#f6f1e4;--panel:#ebe3cf;--ink:#1e1a14;--muted:#6f6555;--accent:#b5551b;--blue:#2d5d9f;--green:#2f7a3b;--line:#d6cbb2}
+:root{--lh:2.05}
+.eyeov{position:fixed;inset:0;pointer-events:none;z-index:40}
+#warmOv{background:#ff8a00;mix-blend-mode:multiply;opacity:0}
+#dimOv{background:#000;opacity:0}
+.rest{position:fixed;inset:0;display:none;place-items:center;background:rgb(0 0 0/.55);z-index:35;padding:24px}
+.rest.on{display:grid}
+.rest>div{max-width:360px;background:var(--bg);border-radius:18px;padding:24px;text-align:center}
+.rest h3{margin:0 0 6px;font-size:19px}.rest p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.8}
+.rest .cd{font:700 46px Amiri,serif;color:var(--accent);margin:6px 0 14px}
+.rest button{min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Noto Kufi Arabic";cursor:pointer}
+.sl{width:100%;margin-top:10px;accent-color:var(--accent);height:32px}
+.seg button{font-size:14px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 html,body{overflow-x:hidden;overscroll-behavior-x:none}
@@ -38,7 +55,7 @@ main{max-width:760px;margin:0 auto;padding:calc(84px + env(safe-area-inset-top))
 .fasl{color:var(--blue);font:700 calc(var(--fs)*1.25) Amiri,serif;text-align:center;margin:28px 0 10px}
 .ttl{color:var(--accent);font:700 calc(var(--fs)*1.4) Amiri,serif;text-align:center;margin:20px 0 4px}
 .sub{color:var(--accent);font:700 var(--fs) Amiri,serif;text-align:center;margin:0 0 14px}
-.txt p{font:var(--fs)/2.05 Amiri,serif;margin:0 0 .6em;text-align:justify;white-space:pre-line}
+.txt p{font:var(--fs)/var(--lh) Amiri,serif;margin:0 0 .6em;text-align:justify;white-space:pre-line}
 .verse{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin:10px 0 18px;font:var(--fs)/1.9 Amiri,serif}
 .verse span:nth-child(odd){text-align:start}.verse span:nth-child(even){text-align:end}
 .stars{text-align:center;color:var(--muted);letter-spacing:.5em;margin:16px 0}
@@ -137,9 +154,20 @@ html.ah .toast{bottom:40px}
  <input class="search" id="q" type="search" placeholder="اكتب كلمة…"><div class="list" id="res"></div></div></div>
 <div class="sheet" id="sMarks"><div><h2>العلامات <button class="ib" data-close aria-label="إغلاق">✕</button></h2><div class="list" id="mkList"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="rest" id="rest" role="dialog" aria-modal="true" aria-labelledby="restT"><div><h3 id="restT">استراحة للعين</h3><p>انظر إلى شيء بعيد (نحو ٦ أمتار) ورمش عدة مرات.</p><div class="cd" id="restCd">٢٠</div><button id="restSkip">متابعة القراءة</button></div></div>
+<div class="eyeov" id="warmOv"></div><div class="eyeov" id="dimOv"></div>
 <div class="sheet" id="sSet"><div><h2>الإعدادات <button class="ib" data-close aria-label="إغلاق">✕</button></h2>
  <div class="row">حجم الخط <button id="fMinus">أ−</button><button id="fPlus">أ+</button></div>
  <p class="note">يمكنك أيضاً تكبير النص وتصغيره بإصبعين.</p>
+ <h2 style="margin-top:6px">راحة العين</h2>
+ <div class="setblk"><b>ألوان القراءة</b><p>«دافئ» و«سيبيا» الأريح للقراءة الطويلة. «تلقائي» يتبع إعداد الجهاز.</p>
+ <div class="seg" id="rdSeg"><button data-rd="auto">تلقائي</button><button data-rd="night">ليلي</button><button data-rd="warm">دافئ</button><button data-rd="sepia">سيبيا</button><button data-rd="light">فاتح</button></div></div>
+ <div class="setblk"><b>مرشّح الضوء الدافئ</b><p>يقلّل الضوء الأزرق مثل Night Shift — مفيد ليلاً.</p><input class="sl" id="warmSl" type="range" min="0" max="100" step="5" aria-label="قوة المرشح الدافئ"></div>
+ <div class="setblk"><b>تعتيم الشاشة</b><p>أخفت من أقل سطوع للجهاز، للقراءة في الظلام.</p><input class="sl" id="dimSl" type="range" min="0" max="60" step="5" aria-label="مقدار التعتيم"></div>
+ <div class="setblk"><b>تباعد الأسطر</b>
+ <div class="seg" id="lhSeg"><button data-lh="1.8">ضيق</button><button data-lh="2.05">عادي</button><button data-lh="2.4">واسع</button></div></div>
+ <div class="setblk"><b>تذكير الاستراحة (٢٠-٢٠-٢٠)</b><p>كل ٢٠ دقيقة قراءة: انظر إلى شيء على بعد ٦ أمتار لمدة ٢٠ ثانية لإراحة عضلات العين.</p>
+ <div class="seg" id="brkSeg"><button data-brk="1">تشغيل</button><button data-brk="0">إيقاف</button></div></div>
  <div class="setblk"><b>الشريطان العلوي والسفلي</b><p>«تلقائي» يخفيهما عند استعمال الفأرة أو لوحة اللمس (ومنها لوحة مفاتيح Magic Keyboard مع الآيباد) ويظهران عند الإشارة إلى أعلى الشاشة أو أسفلها، ويبقيان ظاهرين عند اللمس. يُحفظ على هذا الجهاز فقط.</p>
  <div class="seg" id="ahSeg"><button data-ah="auto">تلقائي</button><button data-ah="on">إخفاء</button><button data-ah="off">إظهار</button></div></div>
  <p class="note">طبعة مؤسسة الأعلمي بتحقيق السيد علي عاشور (٣٨٤ صفحة)، بترقيم صفحات مكتبة رافد.</p></div></div>
@@ -243,6 +271,33 @@ function find(q){
   $('res').innerHTML=out.join('')||'<p class="empty">لا توجد نتائج</p>';
 }
 
+/*EYE-COMFORT-JS*/
+{
+const root=document.documentElement,tc=[...document.querySelectorAll('meta[name=theme-color]')];
+const TC={night:'#1c2333',warm:'#241f19',sepia:'#e7dbc0',light:'#ebe3cf'};
+function segOn(id,attr,v){document.querySelectorAll('#'+id+' [data-'+attr+']').forEach(b=>b.classList.toggle('on',b.dataset[attr]===String(v)))}
+function rd(v){if(v==='auto')root.removeAttribute('data-read');else root.dataset.read=v;
+  tc.forEach(m=>{if(v==='auto'){m.content=m.media.includes('dark')?'#1c2333':'#ebe3cf'}else m.content=TC[v]});segOn('rdSeg','rd',v)}
+function warm(v){$('warmOv').style.opacity=(v/100*.32).toFixed(3);$('warmSl').value=v}
+function dim(v){$('dimOv').style.opacity=(v/100).toFixed(2);$('dimSl').value=v}
+function lh(v){root.style.setProperty('--lh',v);segOn('lhSeg','lh',v)}
+rd(store.get('rd')||'auto');warm(+store.get('warm')||0);dim(+store.get('dim')||0);lh(store.get('lh')||'2.05');
+$('rdSeg').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(b){store.set('rd',b.dataset.rd);rd(b.dataset.rd)}});
+$('lhSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(b){store.set('lh',b.dataset.lh);lh(b.dataset.lh)}});
+$('warmSl').addEventListener('input',e=>{store.set('warm',e.target.value);warm(+e.target.value)});
+$('dimSl').addEventListener('input',e=>{store.set('dim',e.target.value);dim(+e.target.value)});
+// 20-20-20: counts only time the reader is open and in front of you
+let brk=store.get('brk')!=='0',read=0,tick=null,cd=0,cdT=null;
+segOn('brkSeg','brk',brk?'1':'0');
+$('brkSeg').addEventListener('click',e=>{const b=e.target.closest('[data-brk]');if(!b)return;brk=b.dataset.brk==='1';store.set('brk',brk?'1':'0');segOn('brkSeg','brk',b.dataset.brk);read=0});
+let lastAct=Date.now();['pointerdown','keydown','wheel','touchstart','scroll'].forEach(t=>addEventListener(t,()=>lastAct=Date.now(),{passive:true}));
+function closeRest(){$('rest').classList.remove('on');clearInterval(cdT);read=0}
+setInterval(()=>{if(!brk||document.hidden||$('rest').classList.contains('on'))return;
+  if(Date.now()-lastAct>5*60e3){read=0;return}
+  read+=15;if(read>=20*60){cd=20;$('restCd').textContent=AR(cd);$('rest').classList.add('on');$('restSkip').focus();
+    cdT=setInterval(()=>{cd--;$('restCd').textContent=AR(Math.max(cd,0));if(cd<=0){closeRest();toast('أحسنت — تابع القراءة')}},1000)}},15000);
+$('restSkip').onclick=closeRest;
+}
 /*AUTOHIDE-JS*/
 {
 const K='ah-mode',root=document.documentElement,ft=document.querySelector('footer'),hd=document.querySelector('header'),bars=[ft,hd];
